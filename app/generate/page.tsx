@@ -23,6 +23,8 @@ import {
   type IconName,
   type QROptions,
 } from '../../lib/qr'
+import AccountButton from '@/components/AccountButton'
+import { authClient, signInWithGoogle } from '@/lib/auth/client'
 
 /* ---------------- content types ---------------- */
 type ContentType =
@@ -90,6 +92,7 @@ function Icon({ name, className = 'w-4 h-4' }: { name: string; className?: strin
     settings: '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
     shapes: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/>',
     next: '<path d="m9 18 6-6-6-6"/>',
+    bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
     sparkle: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
   }
   const inner = (ICON_PATHS as Record<string, string>)[name] || extra[name] || ''
@@ -302,6 +305,15 @@ export default function GeneratePage() {
   const [toast, setToast] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  // saving
+  const { data: session } = authClient.useSession()
+  const [savedId, setSavedId] = useState<string | null>(null)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [saveName, setSaveName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [loadingSaved, setLoadingSaved] = useState(false)
+
   const logoInput = useRef<HTMLInputElement>(null)
   const bgInput = useRef<HTMLInputElement>(null)
 
@@ -375,10 +387,10 @@ export default function GeneratePage() {
     return { kind: 'none' }
   }, [centerMode, icon, logoUrl, centerText, centerTextColor, centerTextBold, logoSize, roundLogo])
 
-  const options: QROptions | null = useMemo(() => {
-    if (!data) return null
+  /** Everything about the look, without the payload (so a half-filled form can still be kept). */
+  const design: QROptions = useMemo(() => {
     return {
-      data,
+      data: '',
       ecl,
       dotShape: shape,
       roundness: roundness / 100,
@@ -393,7 +405,12 @@ export default function GeneratePage() {
       center,
       bgImage: bgImage ? { href: bgImage, overlay: bgOverlay / 100 } : null,
     }
-  }, [data, ecl, shape, roundness, eyeFrame, eyeBall, fg, bg, transparentBg, useGradient, color2, gradType, gradAngle, customEye, eyeColor, margin, center, bgImage, bgOverlay])
+  }, [ecl, shape, roundness, eyeFrame, eyeBall, fg, bg, transparentBg, useGradient, color2, gradType, gradAngle, customEye, eyeColor, margin, center, bgImage, bgOverlay])
+
+  const options: QROptions | null = useMemo(() => {
+    if (!data) return null
+    return { ...design, data }
+  }, [data, design])
 
   const { svg, error } = useMemo(() => {
     if (!options) return { svg: null as string | null, error: null as string | null }
@@ -490,6 +507,149 @@ export default function GeneratePage() {
     }
   }
 
+  /* ---- save / load ---- */
+  const content = useMemo(() => ({ type, url, text, wifi, wa, email, phone, contact }), [type, url, text, wifi, wa, email, phone, contact])
+
+  const restore = (c: Partial<typeof content> | undefined, o: Partial<QROptions> | undefined) => {
+    if (c) {
+      if (c.type) setType(c.type)
+      if (typeof c.url === 'string') setUrl(c.url)
+      if (typeof c.text === 'string') setText(c.text)
+      if (c.wifi) setWifi(c.wifi)
+      if (c.wa) setWa(c.wa)
+      if (c.email) setEmail(c.email)
+      if (typeof c.phone === 'string') setPhone(c.phone)
+      if (c.contact) setContact(c.contact)
+    }
+    if (!o) return
+    if (o.ecl) setEcl(o.ecl)
+    if (o.dotShape) setShape(o.dotShape)
+    if (typeof o.roundness === 'number') setRoundness(Math.round(o.roundness * 100))
+    if (o.eyeFrame) setEyeFrame(o.eyeFrame)
+    if (o.eyeBall) setEyeBall(o.eyeBall)
+    if (o.fg) setFg(o.fg)
+    if (o.bg) setBg(o.bg)
+    setTransparentBg(!!o.transparentBg)
+    setUseGradient(!!o.gradient)
+    if (o.gradient) {
+      setColor2(o.gradient.color2)
+      setGradType(o.gradient.type)
+      setGradAngle(o.gradient.angle)
+    }
+    setCustomEye(!!o.eyeColor)
+    if (o.eyeColor) setEyeColor(o.eyeColor)
+    if (typeof o.margin === 'number') setMargin(o.margin)
+    setBgImage(o.bgImage ? o.bgImage.href : null)
+    if (o.bgImage) setBgOverlay(Math.round(o.bgImage.overlay * 100))
+    const ctr = o.center
+    if (!ctr || ctr.kind === 'none') setCenterMode('none')
+    else {
+      setLogoSize(Math.round(ctr.sizeRatio * 100))
+      setRoundLogo(ctr.round)
+      if (ctr.kind === 'icon') {
+        setCenterMode('icon')
+        setIcon(ctr.icon)
+      } else if (ctr.kind === 'image') {
+        setCenterMode('upload')
+        setLogoUrl(ctr.href)
+      } else if (ctr.kind === 'text') {
+        setCenterMode('text')
+        setCenterText(ctr.text)
+        setCenterTextColor(ctr.color)
+        setCenterTextBold(ctr.bold)
+      }
+    }
+  }
+
+  const defaultName = () => {
+    if (data && /^https?:/i.test(data)) {
+      try {
+        return new URL(data).hostname.replace(/^www\./, '')
+      } catch {}
+    }
+    if (type === 'wifi' && wifi.ssid) return `WiFi – ${wifi.ssid}`
+    if (type === 'contact' && contact.name) return contact.name
+    if (type === 'email' && email.to) return email.to
+    if (type === 'phone' && phone) return phone
+    const label = CONTENT_TYPES.find((c) => c.id === type)?.label || 'QR'
+    return `${label} QR code`
+  }
+
+  // Load a saved code (?id=) or a design kept while the user went to Google sign-in.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const id = params.get('id')
+    const pending = sessionStorage.getItem('qr-pending')
+    if (pending) {
+      sessionStorage.removeItem('qr-pending')
+      try {
+        const p = JSON.parse(pending)
+        restore(p.content, p.design)
+        if (p.savedId) setSavedId(p.savedId)
+        if (p.name) setSaveName(p.name)
+        if (params.get('save') === '1') setSaveOpen(true)
+      } catch {}
+      if (params.has('save')) {
+        params.delete('save')
+        window.history.replaceState(null, '', window.location.pathname + (params.toString() ? `?${params}` : ''))
+      }
+      return
+    }
+    if (!id) return
+    setLoadingSaved(true)
+    fetch(`/api/qr-codes/${id}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error(r.status === 401 ? 'Sign in to open your saved QR code.' : 'That saved QR code was not found.')
+        const { code } = await r.json()
+        restore(code.content, code.options)
+        setSavedId(code.id)
+        setSaveName(code.name)
+        setToast(`Opened “${code.name}”`)
+      })
+      .catch((e) => setToast(e.message))
+      .finally(() => setLoadingSaved(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const openSave = () => {
+    if (!options) return
+    setSaveError(null)
+    if (!saveName) setSaveName(defaultName())
+    if (!session?.user) {
+      // keep the design through the Google redirect, then reopen this dialog
+      sessionStorage.setItem('qr-pending', JSON.stringify({ content, design, savedId, name: saveName || defaultName() }))
+      const qs = new URLSearchParams(savedId ? { id: savedId, save: '1' } : { save: '1' })
+      signInWithGoogle(`/generate?${qs}`)
+      return
+    }
+    setSaveOpen(true)
+  }
+
+  const doSave = async (asNew: boolean) => {
+    if (!options) return
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const update = savedId && !asNew
+      const r = await fetch(update ? `/api/qr-codes/${savedId}` : '/api/qr-codes', {
+        method: update ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: saveName.trim() || defaultName(), content, options }),
+      })
+      const body = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(body.error || 'Could not save. Please try again.')
+      setSavedId(body.code.id)
+      setSaveName(body.code.name)
+      window.history.replaceState(null, '', `/generate?id=${body.code.id}`)
+      setSaveOpen(false)
+      setToast(update ? 'Saved changes' : 'Saved to My QR Codes')
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Could not save.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const resetDesign = () => {
     setShape(DEFAULTS.shape)
     setRoundness(DEFAULTS.roundness)
@@ -543,9 +703,17 @@ export default function GeneratePage() {
             </span>
             <span className="font-semibold text-slate-800 group-hover:text-indigo-600 transition">Smooth QR Code Generator</span>
           </Link>
-          <Link href="/" className="hidden sm:flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-600 transition">
-            <Icon name="back" /> Home
-          </Link>
+          <div className="flex items-center gap-3 sm:gap-4">
+            {session?.user && (
+              <Link href="/my-codes" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+                <Icon name="bookmark" /> My QR Codes
+              </Link>
+            )}
+            <Link href="/" className="hidden md:flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-600 transition">
+              <Icon name="back" /> Home
+            </Link>
+            <AccountButton onBeforeSignIn={() => sessionStorage.setItem('qr-pending', JSON.stringify({ content, design, savedId, name: saveName }))} />
+          </div>
         </div>
       </header>
 
@@ -1094,12 +1262,61 @@ export default function GeneratePage() {
                   <Icon name="copy" />
                 </button>
               </div>
+              <button
+                onClick={openSave}
+                disabled={!svg || loadingSaved}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+              >
+                <Icon name="bookmark" />
+                {loadingSaved ? 'Opening saved code…' : savedId ? 'Save changes' : session?.user ? 'Save to My QR Codes' : 'Sign in to save'}
+              </button>
             </div>
 
             <p className="shrink-0 mt-3 text-center text-xs leading-relaxed text-slate-400">Tip: {health.tip}</p>
           </div>
         </aside>
       </main>
+
+      {/* save dialog */}
+      {saveOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 px-4 backdrop-blur-sm" onClick={() => !saving && setSaveOpen(false)}>
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault()
+              doSave(false)
+            }}
+            className="qr-pop w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center gap-4">
+              {previewSrc && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={previewSrc} alt="" className="h-16 w-16 rounded-xl border border-slate-100" />
+              )}
+              <div>
+                <h3 className="text-lg font-semibold text-slate-800">{savedId ? 'Save changes' : 'Save QR code'}</h3>
+                <p className="text-sm text-slate-500">It will appear in My QR Codes.</p>
+              </div>
+            </div>
+            <label className="mt-5 block text-sm font-medium text-slate-600">Name</label>
+            <input autoFocus value={saveName} onChange={(e) => setSaveName(e.target.value)} maxLength={80} placeholder="e.g. Shop menu" className={inputCls + ' mt-1.5'} />
+            {saveError && <p className="mt-2 text-sm text-rose-600">{saveError}</p>}
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={() => setSaveOpen(false)} disabled={saving} className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-100">
+                Cancel
+              </button>
+              {savedId && (
+                <button type="button" onClick={() => doSave(true)} disabled={saving} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-indigo-300">
+                  Save as copy
+                </button>
+              )}
+              <button type="submit" disabled={saving} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 disabled:opacity-60">
+                {saving ? 'Saving…' : savedId ? 'Save changes' : 'Save'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* toast */}
       <div

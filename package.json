@@ -6,22 +6,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.82",
+    "@neon/auth": "^0.9.0",
+    "@neondatabase/serverless": "^1.2.2",
     "jimp": "^0.22.10",
-    "next": "^14.0.0",
+    "next": "^16.5.3",
     "qrcode": "^1.5.3",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sharp": "^0.32.6"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/qrcode": "^1.5.5",
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.16",
     "ignore-loader": "^0.1.2",
     "postcss": "^8.4.31",

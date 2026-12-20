@@ -1,17 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  serverComponentsExternalPackages: ['@napi-rs/canvas'],
-  webpack: (config, { isServer }) => {
-    // Ignore native binary files
-    config.module.rules.push({
-      test: /\.node$/,
-      use: 'ignore-loader',
-    })
-    
-    return config
-  },
+  // Native / heavy server-only packages used by app/api/generate-qr
+  serverExternalPackages: ['sharp', 'jimp', '@napi-rs/canvas'],
 }
 
 module.exports = nextConfig
-
