@@ -54,9 +54,11 @@ git push -u origin main
    - Output Directory: `.next` (auto)
    - Install Command: `npm install` (auto)
 
-4. **Environment Variables** (agar koi chahiye):
-   - Abhi koi environment variable nahi chahiye
-   - Skip karein
+4. **Environment Variables** (zaroori hain, in ke baghair build fail hogi):
+   - `DATABASE_URL` — Neon Postgres connection string
+   - `NEON_AUTH_BASE_URL` — Neon Auth base URL
+   - `NEON_AUTH_COOKIE_SECRET` — koi lambi random string (32+ characters), secret rakhein
+   - Teeno ko Production aur Preview dono environments mein add karein
 
 5. **Deploy**:
    - "Deploy" button click karein
@@ -143,9 +145,10 @@ vercel --prod
 2. "Settings" > "Domains" par jao
 3. Apna domain add karein
 
-### Environment Variables (Agar Future Mein Chahiye):
+### Environment Variables:
 1. "Settings" > "Environment Variables"
-2. Variables add karein
+2. `DATABASE_URL`, `NEON_AUTH_BASE_URL` aur `NEON_AUTH_COOKIE_SECRET` add karein (Production + Preview)
+3. Variables add/change karne ke baad Redeploy zaroor karein — purani deployment par naye variables apply nahi hote
 
 ---
 
