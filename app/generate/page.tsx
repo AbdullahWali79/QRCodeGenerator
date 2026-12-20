@@ -9,9 +9,17 @@ import {
   isDarkerThan,
   svgToPngBlob,
   ICON_PATHS,
+  DOT_SHAPES,
+  DOT_CATEGORIES,
+  EYE_FRAMES,
+  EYE_BALLS,
+  EYE_CATEGORIES,
+  dotPreviewPath,
+  eyePreviewPaths,
   type DotShape,
   type Ecl,
-  type EyeShape,
+  type EyeFrame,
+  type EyeBall,
   type IconName,
   type QROptions,
 } from '../../lib/qr'
@@ -48,22 +56,6 @@ const URL_HINTS: Record<string, { label: string; placeholder: string }> = {
   video: { label: 'Paste a YouTube, TikTok, Vimeo or Google Drive video link', placeholder: 'https://youtu.be/...' },
   image: { label: 'Paste a Google Drive, Instagram, Imgur or any image link', placeholder: 'https://drive.google.com/...' },
 }
-
-const SHAPES: { id: DotShape; label: string }[] = [
-  { id: 'smooth', label: 'Smooth' },
-  { id: 'fluid', label: 'Fluid' },
-  { id: 'circle', label: 'Circle' },
-  { id: 'star', label: 'Star' },
-  { id: 'diamond', label: 'Diamond' },
-  { id: 'square', label: 'Square' },
-]
-
-const EYES: { id: EyeShape; label: string }[] = [
-  { id: 'rounded', label: 'Rounded' },
-  { id: 'circle', label: 'Circle' },
-  { id: 'leaf', label: 'Leaf' },
-  { id: 'square', label: 'Square' },
-]
 
 const PRESETS: { fg: string; c2: string; bg: string; name: string }[] = [
   { fg: '#0F172A', c2: '#334155', bg: '#FFFFFF', name: 'Ink' },
@@ -115,55 +107,21 @@ function Icon({ name, className = 'w-4 h-4' }: { name: string; className?: strin
   )
 }
 
-function ShapeGlyph({ shape }: { shape: DotShape }) {
-  const cells = [
-    [2, 2],
-    [13, 2],
-    [2, 13],
-    [13, 13],
-  ]
+function ShapeGlyph({ shape, k = 0.85, className = 'w-7 h-7' }: { shape: DotShape; k?: number; className?: string }) {
+  const d = useMemo(() => dotPreviewPath(shape, k), [shape, k])
   return (
-    <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
-      {shape === 'fluid' ? (
-        <path d="M2 6a4 4 0 0 1 4-4h5v9H2Z M13 2h5a4 4 0 0 1 4 4v5h-9Z M2 13h9v9H6a4 4 0 0 1-4-4Z M13 13h9v5a4 4 0 0 1-4 4h-5Z" />
-      ) : (
-        cells.map(([x, y], i) => {
-          if (shape === 'circle') return <circle key={i} cx={x + 4.5} cy={y + 4.5} r={4.2} />
-          if (shape === 'square') return <rect key={i} x={x} y={y} width={9} height={9} />
-          if (shape === 'smooth') return <rect key={i} x={x} y={y} width={9} height={9} rx={3} />
-          if (shape === 'diamond')
-            return <path key={i} d={`M${x + 4.5} ${y}L${x + 9} ${y + 4.5}L${x + 4.5} ${y + 9}L${x} ${y + 4.5}Z`} />
-          // star
-          const pts = Array.from({ length: 10 }, (_, k) => {
-            const r = k % 2 ? 2 : 5
-            const a = -Math.PI / 2 + (k * Math.PI) / 5
-            return `${x + 4.5 + r * Math.cos(a)},${y + 4.8 + r * Math.sin(a)}`
-          }).join(' ')
-          return <polygon key={i} points={pts} />
-        })
-      )}
+    <svg viewBox="-0.15 -0.15 3.3 3.3" className={className} fill="currentColor">
+      <path d={d} />
     </svg>
   )
 }
 
-function EyeGlyph({ eye }: { eye: EyeShape }) {
-  const r = { square: [0, 0, 0], rounded: [6, 3.5, 2], circle: [11, 7, 4], leaf: [9, 6, 3] }[eye]
-  const leaf = eye === 'leaf'
-  const shape = (x: number, s: number, rr: number) =>
-    leaf ? (
-      <path
-        d={`M${x + rr} ${x}H${x + s}V${x + s - rr}A${rr} ${rr} 0 0 1 ${x + s - rr} ${x + s}H${x}V${x + rr}A${rr} ${rr} 0 0 1 ${x + rr} ${x}Z`}
-      />
-    ) : (
-      <rect x={x} y={x} width={s} height={s} rx={rr} />
-    )
+function EyeGlyph({ frame, ball, className = 'w-7 h-7' }: { frame: EyeFrame; ball: EyeBall; className?: string }) {
+  const p = useMemo(() => eyePreviewPaths(frame, ball), [frame, ball])
   return (
-    <svg viewBox="0 0 24 24" className="w-6 h-6">
-      <g fill="currentColor" fillRule="evenodd">
-        {shape(1, 22, r[0])}
-      </g>
-      <g fill="white">{shape(4.2, 15.6, r[1])}</g>
-      <g fill="currentColor">{shape(7.5, 9, r[2])}</g>
+    <svg viewBox="-0.3 -0.3 7.6 7.6" className={className} fill="currentColor">
+      <path d={p.frame} fillRule="evenodd" />
+      <path d={p.ball} />
     </svg>
   )
 }
@@ -274,6 +232,7 @@ function fileToDataUrl(file: File): Promise<string> {
 }
 
 /* ---------------- page ---------------- */
+type ShapeView = 'dots' | 'frames' | 'balls'
 type CenterMode = 'none' | 'icon' | 'upload' | 'text'
 type Tab = 'content' | 'shape' | 'logo' | 'colors' | 'advanced'
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -288,7 +247,8 @@ const DEFAULTS = {
   type: 'link' as ContentType,
   shape: 'smooth' as DotShape,
   roundness: 85,
-  eye: 'rounded' as EyeShape,
+  eyeFrame: 'rounded' as EyeFrame,
+  eyeBall: 'rounded' as EyeBall,
   fg: '#1E1B4B',
   bg: '#FFFFFF',
   color2: '#4F46E5',
@@ -309,7 +269,11 @@ export default function GeneratePage() {
   // design
   const [shape, setShape] = useState<DotShape>(DEFAULTS.shape)
   const [roundness, setRoundness] = useState(DEFAULTS.roundness)
-  const [eye, setEye] = useState<EyeShape>(DEFAULTS.eye)
+  const [eyeFrame, setEyeFrame] = useState<EyeFrame>(DEFAULTS.eyeFrame)
+  const [eyeBall, setEyeBall] = useState<EyeBall>(DEFAULTS.eyeBall)
+  const [shapeView, setShapeView] = useState<ShapeView>('dots')
+  const [shapeCat, setShapeCat] = useState<string>('All')
+  const [shapeQuery, setShapeQuery] = useState('')
   const [centerMode, setCenterMode] = useState<CenterMode>('none')
   const [icon, setIcon] = useState<IconName>('link')
   const [logoUrl, setLogoUrl] = useState<string | null>(null)
@@ -418,7 +382,8 @@ export default function GeneratePage() {
       ecl,
       dotShape: shape,
       roundness: roundness / 100,
-      eyeShape: eye,
+      eyeFrame,
+      eyeBall,
       fg,
       bg,
       transparentBg,
@@ -428,7 +393,7 @@ export default function GeneratePage() {
       center,
       bgImage: bgImage ? { href: bgImage, overlay: bgOverlay / 100 } : null,
     }
-  }, [data, ecl, shape, roundness, eye, fg, bg, transparentBg, useGradient, color2, gradType, gradAngle, customEye, eyeColor, margin, center, bgImage, bgOverlay])
+  }, [data, ecl, shape, roundness, eyeFrame, eyeBall, fg, bg, transparentBg, useGradient, color2, gradType, gradAngle, customEye, eyeColor, margin, center, bgImage, bgOverlay])
 
   const { svg, error } = useMemo(() => {
     if (!options) return { svg: null as string | null, error: null as string | null }
@@ -452,6 +417,34 @@ export default function GeneratePage() {
     if (ratio < 4) return { ok: false, warn: true, label: `Fair contrast (${level})`, tip: 'Contrast is a little low. A darker QR color will scan faster.' }
     return { ok: true, warn: false, label: `Scan Ready (${level})`, tip: 'Keep strong contrast between the QR color and background so every phone camera scans it easily.' }
   }, [fg, bg, color2, useGradient, customEye, eyeColor, transparentBg, bgImage, level])
+
+  /* ---- shape picker ---- */
+  const views = {
+    dots: { label: 'Dots', items: DOT_SHAPES, selected: shape, select: setShape },
+    frames: { label: 'Frames', items: EYE_FRAMES, selected: eyeFrame, select: setEyeFrame },
+    balls: { label: 'Centers', items: EYE_BALLS, selected: eyeBall, select: setEyeBall },
+  }
+  const SHAPE_VIEWS = (['dots', 'frames', 'balls'] as const).map((id) => ({ id, ...views[id] }))
+  const view = views[shapeView]
+  const filtered = useMemo(() => {
+    const q = shapeQuery.trim().toLowerCase()
+    return (view.items as { id: string; label: string; cat: string; tags?: string; isNew?: boolean }[]).filter((it) => {
+      if (shapeCat === 'New' ? !it.isNew : shapeCat !== 'All' && it.cat !== shapeCat) return false
+      if (!q) return true
+      return `${it.label} ${it.cat} ${it.tags || ''} ${it.id}`.toLowerCase().includes(q)
+    })
+  }, [view.items, shapeCat, shapeQuery])
+  const switchView = (v: ShapeView) => {
+    setShapeView(v)
+    setShapeCat('All')
+    setShapeQuery('')
+  }
+  const surprise = () => {
+    const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
+    setShape(pick(DOT_SHAPES).id)
+    setEyeFrame(pick(EYE_FRAMES).id)
+    setEyeBall(pick(EYE_BALLS).id)
+  }
 
   /* ---- actions ---- */
   const safeName = (fileName.trim() || 'qrcode').replace(/[^\w\-]+/g, '-')
@@ -500,7 +493,8 @@ export default function GeneratePage() {
   const resetDesign = () => {
     setShape(DEFAULTS.shape)
     setRoundness(DEFAULTS.roundness)
-    setEye(DEFAULTS.eye)
+    setEyeFrame(DEFAULTS.eyeFrame)
+    setEyeBall(DEFAULTS.eyeBall)
     setCenterMode('none')
     setFg(DEFAULTS.fg)
     setBg(DEFAULTS.bg)
@@ -545,7 +539,7 @@ export default function GeneratePage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5">
           <Link href="/" className="flex items-center gap-2.5 group">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
-              <ShapeGlyph shape="smooth" />
+              <ShapeGlyph shape="smooth" className="w-6 h-6" />
             </span>
             <span className="font-semibold text-slate-800 group-hover:text-indigo-600 transition">Smooth QR Code Generator</span>
           </Link>
@@ -661,46 +655,129 @@ export default function GeneratePage() {
           )}
 
           {tab === 'shape' && (
-          <Section n={2} title="QR Code Shape">
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-              {SHAPES.map((s) => (
+          <Section
+            n={2}
+            title="QR Code Shape"
+            right={
+              <button onClick={surprise} className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50 transition">
+                <Icon name="sparkle" className="w-3.5 h-3.5" /> Surprise me
+              </button>
+            }
+          >
+            {/* what to style */}
+            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-100 p-1.5">
+              {SHAPE_VIEWS.map((v) => (
                 <button
-                  key={s.id}
-                  onClick={() => setShape(s.id)}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border py-3.5 text-xs font-medium transition ${
-                    shape === s.id
-                      ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200'
+                  key={v.id}
+                  onClick={() => switchView(v.id)}
+                  className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-sm font-medium transition ${
+                    shapeView === v.id ? 'bg-white text-indigo-600 shadow' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
-                  <ShapeGlyph shape={s.id} />
-                  {s.label}
+                  {v.id === 'dots' ? (
+                    <ShapeGlyph shape={shape} k={roundness / 100} className="w-5 h-5" />
+                  ) : (
+                    <EyeGlyph frame={v.id === 'frames' ? eyeFrame : 'square'} ball={v.id === 'balls' ? eyeBall : 'square'} className="w-5 h-5" />
+                  )}
+                  <span className="truncate">{v.label}</span>
+                  <span className={`hidden sm:inline rounded-full px-1.5 text-[10px] font-semibold ${shapeView === v.id ? 'bg-indigo-100' : 'bg-slate-200'}`}>{v.items.length}</span>
                 </button>
               ))}
             </div>
-            {(shape === 'smooth' || shape === 'fluid') && (
+
+            {/* filter bar */}
+            <div className="mt-4 space-y-3">
+              <div className="relative">
+                <svg viewBox="0 0 24 24" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  value={shapeQuery}
+                  onChange={(e) => setShapeQuery(e.target.value)}
+                  placeholder="Search shapes… (heart, star)"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-8 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                />
+                {shapeQuery && (
+                  <button onClick={() => setShapeQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Clear search">
+                    <Icon name="x" className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['All', ...(shapeView === 'dots' ? DOT_CATEGORIES : EYE_CATEGORIES), 'New'].map((cat) => {
+                  const count = cat === 'All' ? view.items.length : view.items.filter((it) => (cat === 'New' ? it.isNew : it.cat === cat)).length
+                  if (!count) return null
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setShapeCat(cat)}
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                        shapeCat === cat
+                          ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                      }`}
+                    >
+                      {cat === 'New' ? '✨ New' : cat} <span className="opacity-60">{count}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <p className="mt-3 mb-2 text-xs text-slate-400">
+              Showing {filtered.length} of {view.items.length} {shapeView === 'dots' ? 'dot shapes' : shapeView === 'frames' ? 'eye frames' : 'eye centers'}
+            </p>
+
+            {filtered.length ? (
+              <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">
+                {filtered.map((it) => {
+                  const active = view.selected === it.id
+                  return (
+                    <button
+                      key={it.id}
+                      onClick={() => view.select(it.id)}
+                      title={it.label}
+                      className={`relative flex flex-col items-center gap-1.5 rounded-xl border px-1 py-3 text-[11px] font-medium transition ${
+                        active ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                      }`}
+                    >
+                      {it.isNew && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-violet-500" title="New" />}
+                      {shapeView === 'dots' ? (
+                        <ShapeGlyph shape={it.id} k={roundness / 100} />
+                      ) : shapeView === 'frames' ? (
+                        <EyeGlyph frame={it.id} ball={eyeBall} />
+                      ) : (
+                        <EyeGlyph frame={eyeFrame} ball={it.id} />
+                      )}
+                      <span className="w-full truncate text-center">{it.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">
+                No shapes match “{shapeQuery}”.{' '}
+                <button
+                  onClick={() => {
+                    setShapeQuery('')
+                    setShapeCat('All')
+                  }}
+                  className="text-indigo-600 hover:underline"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+
+            {shapeView === 'dots' && DOT_SHAPES.find((d) => d.id === shape)?.roundness && (
               <div className="mt-5">
                 <Slider label="Smoothness (Corner Roundness)" value={roundness} min={0} max={100} onChange={setRoundness} />
               </div>
             )}
-
-            <p className="mt-6 mb-3 text-sm text-slate-500">Corner eyes</p>
-            <div className="grid grid-cols-4 gap-2.5">
-              {EYES.map((e) => (
-                <button
-                  key={e.id}
-                  onClick={() => setEye(e.id)}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border py-3 text-xs font-medium transition ${
-                    eye === e.id
-                      ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200'
-                  }`}
-                >
-                  <EyeGlyph eye={e.id} />
-                  {e.label}
-                </button>
-              ))}
-            </div>
+            {shapeView === 'dots' && ['Stars', 'Nature & Fun', 'Pixel & Texture'].includes(DOT_SHAPES.find((d) => d.id === shape)?.cat || '') && (
+              <p className="mt-4 text-xs text-amber-600">Fancy shapes look great — test-scan with your phone before printing. Higher error correction (Advanced → Q/H) helps.</p>
+            )}
           </Section>
           )}
 

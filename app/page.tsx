@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buildQrSvg, type DotShape, type EyeShape, type IconName, type QROptions } from '../lib/qr'
+import { buildQrSvg, type DotShape, type EyeFrame, type IconName, type QROptions } from '../lib/qr'
 
 /* ---------- demo QR styles shown in the hero + gallery ---------- */
-type Demo = { name: string; shape: DotShape; eye: EyeShape; fg: string; c2?: string; bg: string; icon?: IconName; data: string }
+type Demo = { name: string; shape: DotShape; eye: EyeFrame; fg: string; c2?: string; bg: string; icon?: IconName; data: string }
 
 const DEMOS: Demo[] = [
   { name: 'Smooth', shape: 'smooth', eye: 'rounded', fg: '#1E1B4B', c2: '#4F46E5', bg: '#FFFFFF', icon: 'link', data: 'https://example.com' },
@@ -22,7 +22,8 @@ function demoSvg(d: Demo, withLogo = true) {
     ecl: 'H',
     dotShape: d.shape,
     roundness: 0.85,
-    eyeShape: d.eye,
+    eyeFrame: d.eye,
+    eyeBall: d.eye,
     fg: d.fg,
     bg: d.bg,
     transparentBg: false,
@@ -87,7 +88,7 @@ function Icon({ n, className = 'w-5 h-5' }: { n: string; className?: string }) {
 
 const FEATURES = [
   { icon: 'layers', title: '10 content types', text: 'Links, music, video, images, WiFi, WhatsApp, email, phone, contact cards and text.', color: 'from-indigo-500 to-violet-500' },
-  { icon: 'shapes', title: 'Smooth shapes', text: 'Smooth, fluid, circle, star, diamond and square dots with 4 corner-eye styles.', color: 'from-pink-500 to-rose-500' },
+  { icon: 'shapes', title: 'Smooth shapes', text: '55+ dot shapes, 16 eye frames and 18 eye centers — hearts, stars, hexagons, lines and more, with filters and search.', color: 'from-pink-500 to-rose-500' },
   { icon: 'image', title: 'Logo in the center', text: 'Upload your logo, pick an icon or write text, in a round or square frame.', color: 'from-amber-500 to-orange-500' },
   { icon: 'palette', title: 'Gradients & presets', text: 'Linear or radial gradients, eye colors, transparent or photo backgrounds.', color: 'from-emerald-500 to-teal-500' },
   { icon: 'scan', title: 'Live scan check', text: 'Instant preview with a contrast check so every phone camera can read it.', color: 'from-sky-500 to-cyan-500' },
