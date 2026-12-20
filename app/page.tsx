@@ -8,10 +8,10 @@ import { buildQrSvg, type DotShape, type EyeFrame, type IconName, type QROptions
 type Demo = { name: string; shape: DotShape; eye: EyeFrame; fg: string; c2?: string; bg: string; icon?: IconName; data: string }
 
 const DEMOS: Demo[] = [
-  { name: 'Smooth', shape: 'smooth', eye: 'rounded', fg: '#1E1B4B', c2: '#4F46E5', bg: '#FFFFFF', icon: 'link', data: 'https://example.com' },
+  { name: 'Smooth', shape: 'smooth', eye: 'rounded', fg: '#0030A0', c2: '#0050D0', bg: '#FFFFFF', icon: 'link', data: 'https://example.com' },
   { name: 'Fluid', shape: 'fluid', eye: 'leaf', fg: '#BE123C', c2: '#F97316', bg: '#FFFFFF', icon: 'music', data: 'https://open.spotify.com' },
   { name: 'Circle', shape: 'circle', eye: 'circle', fg: '#047857', c2: '#10B981', bg: '#FFFFFF', icon: 'wifi', data: 'WIFI:T:WPA;S:Home;P:12345678;;' },
-  { name: 'Star', shape: 'star', eye: 'rounded', fg: '#7C3AED', c2: '#DB2777', bg: '#FFFFFF', icon: 'heart', data: 'Hello from Easy QR' },
+  { name: 'Star', shape: 'star', eye: 'rounded', fg: '#7C3AED', c2: '#0070F0', bg: '#FFFFFF', icon: 'heart', data: 'Hello from Easy QR' },
   { name: 'Diamond', shape: 'diamond', eye: 'square', fg: '#0369A1', c2: '#06B6D4', bg: '#FFFFFF', icon: 'video', data: 'https://youtu.be' },
   { name: 'Square', shape: 'square', eye: 'square', fg: '#0F172A', bg: '#FFFFFF', icon: 'phone', data: 'tel:+923046983794' },
 ]
@@ -87,12 +87,12 @@ function Icon({ n, className = 'w-5 h-5' }: { n: string; className?: string }) {
 }
 
 const FEATURES = [
-  { icon: 'layers', title: '10 content types', text: 'Links, music, video, images, WiFi, WhatsApp, email, phone, contact cards and text.', color: 'from-indigo-500 to-violet-500' },
-  { icon: 'shapes', title: 'Smooth shapes', text: '55+ dot shapes, 16 eye frames and 18 eye centers — hearts, stars, hexagons, lines and more, with filters and search.', color: 'from-pink-500 to-rose-500' },
-  { icon: 'image', title: 'Logo in the center', text: 'Upload your logo, pick an icon or write text, in a round or square frame.', color: 'from-amber-500 to-orange-500' },
-  { icon: 'palette', title: 'Gradients & presets', text: 'Linear or radial gradients, eye colors, transparent or photo backgrounds.', color: 'from-emerald-500 to-teal-500' },
+  { icon: 'layers', title: '10 content types', text: 'Links, music, video, images, WiFi, WhatsApp, email, phone, contact cards and text.', color: 'from-brand-600 to-brand-400' },
+  { icon: 'shapes', title: 'Smooth shapes', text: '55+ dot shapes, 16 eye frames and 18 eye centers — hearts, stars, hexagons, lines and more, with filters and search.', color: 'from-brand-500 to-cyan-400' },
+  { icon: 'image', title: 'Logo in the center', text: 'Upload your logo, pick an icon or write text, in a round or square frame.', color: 'from-sky-500 to-brand-600' },
+  { icon: 'palette', title: 'Gradients & presets', text: 'Linear or radial gradients, eye colors, transparent or photo backgrounds.', color: 'from-cyan-500 to-sky-600' },
   { icon: 'scan', title: 'Live scan check', text: 'Instant preview with a contrast check so every phone camera can read it.', color: 'from-sky-500 to-cyan-500' },
-  { icon: 'download', title: 'HD PNG & SVG', text: 'Download up to 4096px PNG or vector SVG for print, or copy it to the clipboard.', color: 'from-violet-500 to-fuchsia-500' },
+  { icon: 'download', title: 'HD PNG & SVG', text: 'Download up to 4096px PNG or vector SVG for print, or copy it to the clipboard.', color: 'from-cyan-500 to-sky-500' },
 ]
 
 const STEPS = [
@@ -118,26 +118,25 @@ export default function Home() {
     <div className="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
       {/* animated background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="blob absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-indigo-300/40 blur-3xl" />
-        <div className="blob blob-2 absolute top-40 -right-40 h-[480px] w-[480px] rounded-full bg-fuchsia-300/30 blur-3xl" />
+        <div className="blob absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-brand-300/40 blur-3xl" />
+        <div className="blob blob-2 absolute top-40 -right-40 h-[480px] w-[480px] rounded-full bg-sky-300/30 blur-3xl" />
         <div className="blob blob-3 absolute top-[60%] left-1/3 h-[420px] w-[420px] rounded-full bg-sky-300/30 blur-3xl" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)] opacity-60" />
       </div>
 
       {/* nav */}
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
-            <Icon n="scan" className="w-5 h-5" />
-          </span>
-          <span className="font-bold tracking-tight">Easy QR</span>
+        <Link href="/" className="flex items-center gap-3" aria-label="We Connect Innovative Solutions - Easy QR home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/we-connect-logo.svg" alt="We Connect Innovative Solutions" className="h-12 w-auto" />
+          <span className="hidden font-bold tracking-tight text-brand-800 sm:block">Easy QR</span>
         </Link>
         <nav className="hidden sm:flex items-center gap-7 text-sm text-slate-600">
-          <a href="#features" className="hover:text-indigo-600 transition">Features</a>
-          <a href="#styles" className="hover:text-indigo-600 transition">Styles</a>
-          <a href="#how" className="hover:text-indigo-600 transition">How it works</a>
+          <a href="#features" className="hover:text-brand-600 transition">Features</a>
+          <a href="#styles" className="hover:text-brand-600 transition">Styles</a>
+          <a href="#how" className="hover:text-brand-600 transition">How it works</a>
         </nav>
-        <Link href="/generate" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-600">
+        <Link href="/generate" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600">
           Create QR
         </Link>
       </header>
@@ -145,7 +144,7 @@ export default function Home() {
       {/* hero */}
       <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
         <div className="text-center lg:text-left">
-          <span className="fade-up inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-1.5 text-xs font-medium text-indigo-600 shadow-sm backdrop-blur">
+          <span className="fade-up inline-flex items-center gap-2 rounded-full border border-brand-100 bg-white/80 px-4 py-1.5 text-xs font-medium text-brand-600 shadow-sm backdrop-blur">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -163,7 +162,7 @@ export default function Home() {
           <div className="fade-up mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start" style={{ animationDelay: '240ms' }}>
             <Link
               href="/generate"
-              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-8 py-4 font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-500/40"
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 to-cyan-600 px-8 py-4 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-500/40"
             >
               <span className="btn-shine absolute inset-0" />
               <span className="relative">Open QR Generator</span>
@@ -171,7 +170,7 @@ export default function Home() {
             </Link>
             <a
               href="tel:+923046983794"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-6 py-4 font-semibold text-slate-700 backdrop-blur transition hover:border-indigo-300 hover:text-indigo-600"
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-6 py-4 font-semibold text-slate-700 backdrop-blur transition hover:border-brand-300 hover:text-brand-600"
             >
               <Icon n="phone" className="w-4 h-4" /> +92 304 6983794
             </a>
@@ -187,8 +186,8 @@ export default function Home() {
 
         {/* animated QR showcase */}
         <div className="fade-up relative mx-auto w-full max-w-[420px]" style={{ animationDelay: '200ms' }} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-indigo-500/30 via-fuchsia-500/20 to-sky-500/30 blur-2xl spin-slow" />
-          <div className="float relative rounded-[2.5rem] border border-white/80 bg-white/80 p-6 shadow-2xl shadow-indigo-500/20 backdrop-blur-xl">
+          <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-brand-500/30 via-sky-500/20 to-sky-500/30 blur-2xl spin-slow" />
+          <div className="float relative rounded-[2.5rem] border border-white/80 bg-white/80 p-6 shadow-2xl shadow-brand-500/20 backdrop-blur-xl">
             <div className="relative aspect-square overflow-hidden rounded-3xl bg-white">
               {heroSrcs.map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -199,7 +198,7 @@ export default function Home() {
                   className={`absolute inset-0 h-full w-full transition-all duration-700 ${i === active ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-90 -rotate-6'}`}
                 />
               ))}
-              <div className="scan-line absolute inset-x-6 h-1 rounded-full bg-gradient-to-r from-transparent via-indigo-500 to-transparent shadow-[0_0_20px_4px_rgba(99,102,241,0.5)]" />
+              <div className="scan-line absolute inset-x-6 h-1 rounded-full bg-gradient-to-r from-transparent via-brand-500 to-transparent shadow-[0_0_20px_4px_rgba(0,188,240,0.5)]" />
             </div>
             <div className="mt-5 flex items-center justify-between">
               <div>
@@ -212,7 +211,7 @@ export default function Home() {
                     key={d.name}
                     aria-label={d.name}
                     onClick={() => setActive(i)}
-                    className={`h-2 rounded-full transition-all ${i === active ? 'w-6 bg-indigo-600' : 'w-2 bg-slate-300 hover:bg-slate-400'}`}
+                    className={`h-2 rounded-full transition-all ${i === active ? 'w-6 bg-brand-600' : 'w-2 bg-slate-300 hover:bg-slate-400'}`}
                   />
                 ))}
               </div>
@@ -227,7 +226,7 @@ export default function Home() {
           </div>
           <div className="float-3 absolute -right-8 -bottom-7 hidden rounded-2xl border border-white bg-white/90 px-4 py-3 shadow-xl backdrop-blur sm:block">
             <p className="text-xs text-slate-400">Export</p>
-            <p className="text-sm font-semibold text-indigo-600">4096px · SVG</p>
+            <p className="text-sm font-semibold text-brand-600">4096px · SVG</p>
           </div>
         </div>
       </section>
@@ -243,7 +242,7 @@ export default function Home() {
               ['100%', 'Free & private'],
             ].map(([v, l]) => (
               <div key={l} className="text-center">
-                <p className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-3xl font-extrabold text-transparent md:text-4xl">{v}</p>
+                <p className="bg-gradient-to-r from-brand-600 to-cyan-600 bg-clip-text text-3xl font-extrabold text-transparent md:text-4xl">{v}</p>
                 <p className="mt-1 text-sm text-slate-500">{l}</p>
               </div>
             ))}
@@ -254,13 +253,13 @@ export default function Home() {
       {/* features */}
       <section id="features" className="relative z-10 mx-auto max-w-6xl px-4 py-24">
         <Reveal className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">Features</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-600">Features</p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">Everything you need, nothing you don&apos;t</h2>
         </Reveal>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f, i) => (
             <Reveal key={f.title} delay={i * 80}>
-              <div className="group h-full rounded-3xl border border-white bg-white/80 p-7 shadow-lg shadow-slate-200/50 backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-indigo-200/60">
+              <div className="group h-full rounded-3xl border border-white bg-white/80 p-7 shadow-lg shadow-slate-200/50 backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-brand-200/60">
                 <span className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${f.color} text-white shadow-lg transition duration-300 group-hover:scale-110 group-hover:rotate-6`}>
                   <Icon n={f.icon} />
                 </span>
@@ -275,7 +274,7 @@ export default function Home() {
       {/* styles marquee */}
       <section id="styles" className="relative z-10 py-10">
         <Reveal className="mx-auto max-w-6xl px-4 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">Styles</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-600">Styles</p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">One code, endless looks</h2>
         </Reveal>
         <div className="marquee-mask mt-12 overflow-hidden">
@@ -294,15 +293,15 @@ export default function Home() {
       {/* how it works */}
       <section id="how" className="relative z-10 mx-auto max-w-6xl px-4 py-24">
         <Reveal className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">How it works</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-600">How it works</p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">Three steps. That&apos;s it.</h2>
         </Reveal>
         <div className="relative mt-14 grid gap-6 md:grid-cols-3">
-          <div aria-hidden className="absolute left-0 right-0 top-10 hidden h-px bg-gradient-to-r from-transparent via-indigo-300 to-transparent md:block" />
+          <div aria-hidden className="absolute left-0 right-0 top-10 hidden h-px bg-gradient-to-r from-transparent via-brand-300 to-transparent md:block" />
           {STEPS.map((s, i) => (
             <Reveal key={s.n} delay={i * 120}>
               <div className="relative rounded-3xl border border-white bg-white/80 p-7 text-center shadow-lg shadow-slate-200/50 backdrop-blur">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-lg font-extrabold text-white shadow-lg shadow-indigo-500/30">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-cyan-600 text-lg font-extrabold text-white shadow-lg shadow-brand-500/30">
                   {s.n}
                 </span>
                 <h3 className="mt-5 text-lg font-bold">{s.title}</h3>
@@ -316,15 +315,15 @@ export default function Home() {
       {/* CTA */}
       <section className="relative z-10 mx-auto max-w-6xl px-4 pb-20">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-8 py-16 text-center text-white shadow-2xl shadow-indigo-500/30">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-600 via-cyan-600 to-sky-600 px-8 py-16 text-center text-white shadow-2xl shadow-brand-500/30">
             <div aria-hidden className="blob absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
             <div aria-hidden className="blob blob-2 absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-sky-300/30 blur-3xl" />
             <div className="relative">
               <h2 className="text-3xl font-extrabold tracking-tight md:text-5xl">Ready to make yours?</h2>
-              <p className="mx-auto mt-4 max-w-xl text-indigo-100">It&apos;s free, needs no account and your data never leaves your browser.</p>
+              <p className="mx-auto mt-4 max-w-xl text-brand-100">It&apos;s free, needs no account and your data never leaves your browser.</p>
               <Link
                 href="/generate"
-                className="group mt-8 inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 font-semibold text-indigo-700 shadow-xl transition hover:-translate-y-0.5 hover:shadow-2xl"
+                className="group mt-8 inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 font-semibold text-brand-700 shadow-xl transition hover:-translate-y-0.5 hover:shadow-2xl"
               >
                 Create QR code now <Icon n="arrow" className="w-5 h-5 transition group-hover:translate-x-1" />
               </Link>
@@ -336,10 +335,14 @@ export default function Home() {
       {/* footer */}
       <footer className="relative z-10 border-t border-slate-200/70 bg-white/60 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row">
-          <p>
-            Designed by <span className="font-semibold text-slate-700">Muhammad Abdullah</span> · AI Developer
-          </p>
-          <a href="tel:+923046983794" className="inline-flex items-center gap-1.5 hover:text-indigo-600 transition">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/we-connect-logo.svg" alt="We Connect Innovative Solutions" className="h-11 w-auto" />
+            <p>
+              Designed by <span className="font-semibold text-slate-700">Muhammad Abdullah</span> · AI Developer
+            </p>
+          </div>
+          <a href="tel:+923046983794" className="inline-flex items-center gap-1.5 hover:text-brand-600 transition">
             <Icon n="phone" className="w-4 h-4" /> Contact # +923046983794
           </a>
         </div>

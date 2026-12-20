@@ -34,7 +34,7 @@ export default function AccountButton({ next, onBeforeSignIn }: { next?: string;
           setBusy(false)
         }}
         disabled={busy}
-        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-60"
+        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-60"
       >
         <GoogleIcon className="w-4 h-4" />
         <span className="hidden sm:inline">{busy ? 'Opening Google…' : 'Sign in with Google'}</span>
@@ -51,7 +51,7 @@ export default function AccountButton({ next, onBeforeSignIn }: { next?: string;
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.image} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover ring-2 ring-white shadow" />
         ) : (
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-semibold text-white">{initial}</span>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-cyan-600 text-sm font-semibold text-white">{initial}</span>
         )}
         <span className="hidden md:block max-w-[140px] truncate text-sm font-medium text-slate-700">{user.name || user.email}</span>
       </button>
@@ -61,10 +61,10 @@ export default function AccountButton({ next, onBeforeSignIn }: { next?: string;
             <p className="truncate text-sm font-semibold text-slate-800">{user.name}</p>
             <p className="truncate text-xs text-slate-500">{user.email}</p>
           </div>
-          <Link href="/my-codes" className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-600" onClick={() => setOpen(false)}>
+          <Link href="/my-codes" className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-600" onClick={() => setOpen(false)}>
             My QR Codes
           </Link>
-          <Link href="/generate" className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-600" onClick={() => setOpen(false)}>
+          <Link href="/generate" className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-600" onClick={() => setOpen(false)}>
             Create new QR code
           </Link>
           <button

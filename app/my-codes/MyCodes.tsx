@@ -76,18 +76,12 @@ export default function MyCodes() {
   const fileName = (c: Saved) => (c.name.trim() || 'qrcode').replace(/[^\w\-]+/g, '-')
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_#eef2ff,_transparent_50%),radial-gradient(ellipse_at_bottom_right,_#f5f3ff,_transparent_50%)] bg-slate-50">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_#e6f7fe,_transparent_50%),radial-gradient(ellipse_at_bottom_right,_#e0f2fe,_transparent_50%)] bg-slate-50">
       <header className="border-b border-white/60 bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold text-slate-800 hover:text-indigo-600">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-                <rect x="2" y="2" width="9" height="9" rx="3" />
-                <rect x="13" y="2" width="9" height="9" rx="3" />
-                <rect x="2" y="13" width="9" height="9" rx="3" />
-                <rect x="13" y="13" width="9" height="9" rx="3" />
-              </svg>
-            </span>
+          <Link href="/" className="flex items-center gap-2.5 font-semibold text-slate-800 hover:text-brand-600">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/we-connect-logo.svg" alt="We Connect Innovative Solutions" className="h-10 w-auto" />
             Smooth QR Code Generator
           </Link>
           <AccountButton />
@@ -102,7 +96,7 @@ export default function MyCodes() {
           </div>
           <Link
             href="/generate"
-            className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:-translate-y-0.5"
+            className="rounded-2xl bg-gradient-to-r from-brand-600 to-cyan-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:-translate-y-0.5"
           >
             + New QR code
           </Link>
@@ -114,7 +108,7 @@ export default function MyCodes() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name or link…"
-              className="w-full sm:w-72 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              className="w-full sm:w-72 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100"
             />
             <div className="flex flex-wrap gap-1.5">
               {['all', ...types].map((t) => (
@@ -122,7 +116,7 @@ export default function MyCodes() {
                   key={t}
                   onClick={() => setTypeFilter(t)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                    typeFilter === t ? 'border-indigo-500 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200'
+                    typeFilter === t ? 'border-brand-500 bg-brand-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-200'
                   }`}
                 >
                   {t === 'all' ? 'All' : TYPE_LABEL[t] || t}
@@ -153,7 +147,7 @@ export default function MyCodes() {
         {codes && codes.length === 0 && (
           <div className="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white/60 py-16 text-center">
             <p className="text-slate-600">You have not saved any QR codes yet.</p>
-            <Link href="/generate" className="mt-3 inline-block font-semibold text-indigo-600 hover:underline">
+            <Link href="/generate" className="mt-3 inline-block font-semibold text-brand-600 hover:underline">
               Create your first QR code
             </Link>
           </div>
@@ -179,7 +173,7 @@ export default function MyCodes() {
                     <h2 className="truncate font-semibold text-slate-800" title={c.name}>
                       {c.name}
                     </h2>
-                    <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-600">{TYPE_LABEL[c.content.type || 'link'] || 'QR'}</span>
+                    <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600">{TYPE_LABEL[c.content.type || 'link'] || 'QR'}</span>
                   </div>
                   <p className="truncate text-xs text-slate-400" title={c.options.data}>
                     {c.options.data}
@@ -187,18 +181,18 @@ export default function MyCodes() {
                   <p className="mt-0.5 text-[11px] text-slate-400">Edited {new Date(c.updated_at).toLocaleDateString()}</p>
                 </div>
                 <div className="mt-3 grid grid-cols-4 gap-1.5">
-                  <Link href={`/generate?id=${c.id}`} className="col-span-2 rounded-xl bg-indigo-50 py-2 text-center text-xs font-semibold text-indigo-600 hover:bg-indigo-100">
+                  <Link href={`/generate?id=${c.id}`} className="col-span-2 rounded-xl bg-brand-50 py-2 text-center text-xs font-semibold text-brand-600 hover:bg-brand-100">
                     Edit
                   </Link>
                   <button
                     onClick={async () => download(await svgToPngBlob(buildQrSvg(c.options, 2048), 2048), `${fileName(c)}.png`)}
-                    className="rounded-xl border border-slate-200 py-2 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
+                    className="rounded-xl border border-slate-200 py-2 text-xs font-medium text-slate-600 hover:border-brand-300 hover:text-brand-600"
                   >
                     PNG
                   </button>
                   <button
                     onClick={() => download(new Blob([buildQrSvg(c.options, 2048)], { type: 'image/svg+xml' }), `${fileName(c)}.svg`)}
-                    className="rounded-xl border border-slate-200 py-2 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
+                    className="rounded-xl border border-slate-200 py-2 text-xs font-medium text-slate-600 hover:border-brand-300 hover:text-brand-600"
                   >
                     SVG
                   </button>

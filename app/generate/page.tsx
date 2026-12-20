@@ -60,11 +60,11 @@ const URL_HINTS: Record<string, { label: string; placeholder: string }> = {
 }
 
 const PRESETS: { fg: string; c2: string; bg: string; name: string }[] = [
+  { fg: '#0050D0', c2: '#00BCF0', bg: '#FFFFFF', name: 'We Connect' },
   { fg: '#0F172A', c2: '#334155', bg: '#FFFFFF', name: 'Ink' },
-  { fg: '#4F46E5', c2: '#9333EA', bg: '#FFFFFF', name: 'Indigo' },
-  { fg: '#047857', c2: '#10B981', bg: '#FFFFFF', name: 'Emerald' },
+    { fg: '#047857', c2: '#10B981', bg: '#FFFFFF', name: 'Emerald' },
   { fg: '#BE123C', c2: '#F97316', bg: '#FFFFFF', name: 'Sunset' },
-  { fg: '#1E1B4B', c2: '#4F46E5', bg: '#FFFFFF', name: 'Night' },
+  { fg: '#0030A0', c2: '#0050D0', bg: '#FFFFFF', name: 'Night' },
   { fg: '#0369A1', c2: '#06B6D4', bg: '#F0F9FF', name: 'Ocean' },
   { fg: '#FFFFFF', c2: '#C7D2FE', bg: '#111827', name: 'Dark' },
 ]
@@ -131,14 +131,14 @@ function EyeGlyph({ frame, ball, className = 'w-7 h-7' }: { frame: EyeFrame; bal
 
 /* ---------------- ui helpers ---------------- */
 const inputCls =
-  'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-[15px] text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100'
+  'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-[15px] text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100'
 
 function Section({ n, title, children, right }: { n: number; title: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <section className="qr-fade">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-[15px] font-semibold text-slate-800">
-          <span className="text-indigo-500">{n}.</span> {title}
+          <span className="text-brand-500">{n}.</span> {title}
         </h2>
         {right}
       </div>
@@ -178,9 +178,9 @@ function Slider({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="qr-range flex-1 min-w-0"
-        style={{ background: `linear-gradient(to right, #4f46e5 ${pct}%, #e2e8f0 ${pct}%)` }}
+        style={{ background: `linear-gradient(to right, #0050d0 ${pct}%, #e2e8f0 ${pct}%)` }}
       />
-      <span className="text-sm font-semibold text-indigo-600 w-12 text-right tabular-nums">{display ?? `${value}${suffix}`}</span>
+      <span className="text-sm font-semibold text-brand-600 w-12 text-right tabular-nums">{display ?? `${value}${suffix}`}</span>
     </div>
   )
 }
@@ -188,7 +188,7 @@ function Slider({
 function ColorField({ label, value, onChange, disabled }: { label: string; value: string; onChange: (v: string) => void; disabled?: boolean }) {
   return (
     <label
-      className={`flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 pr-4 transition hover:border-indigo-200 hover:bg-white ${
+      className={`flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 pr-4 transition hover:border-brand-200 hover:bg-white ${
         disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'
       }`}
     >
@@ -212,7 +212,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
   return (
     <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-sm text-slate-600">
       <span
-        className={`relative w-9 h-5 rounded-full transition ${checked ? 'bg-indigo-600' : 'bg-slate-300'}`}
+        className={`relative w-9 h-5 rounded-full transition ${checked ? 'bg-brand-600' : 'bg-slate-300'}`}
         onClick={(e) => {
           e.preventDefault()
           onChange(!checked)
@@ -252,9 +252,9 @@ const DEFAULTS = {
   roundness: 85,
   eyeFrame: 'rounded' as EyeFrame,
   eyeBall: 'rounded' as EyeBall,
-  fg: '#1E1B4B',
+  fg: '#0030A0',
   bg: '#FFFFFF',
-  color2: '#4F46E5',
+  color2: '#0050D0',
 }
 
 export default function GeneratePage() {
@@ -281,7 +281,7 @@ export default function GeneratePage() {
   const [icon, setIcon] = useState<IconName>('link')
   const [logoUrl, setLogoUrl] = useState<string | null>(null)
   const [centerText, setCenterText] = useState('SCAN ME')
-  const [centerTextColor, setCenterTextColor] = useState('#1E1B4B')
+  const [centerTextColor, setCenterTextColor] = useState('#0030A0')
   const [centerTextBold, setCenterTextBold] = useState(true)
   const [logoSize, setLogoSize] = useState(22)
   const [roundLogo, setRoundLogo] = useState(true)
@@ -292,7 +292,7 @@ export default function GeneratePage() {
   const [gradType, setGradType] = useState<'linear' | 'radial'>('linear')
   const [gradAngle, setGradAngle] = useState(45)
   const [customEye, setCustomEye] = useState(false)
-  const [eyeColor, setEyeColor] = useState('#4F46E5')
+  const [eyeColor, setEyeColor] = useState('#0050D0')
   const [transparentBg, setTransparentBg] = useState(false)
   const [bgImage, setBgImage] = useState<string | null>(null)
   const [bgOverlay, setBgOverlay] = useState(55)
@@ -693,23 +693,22 @@ export default function GeneratePage() {
 
   /* ---------------- render ---------------- */
   return (
-    <div className="min-h-screen lg:h-[100dvh] lg:overflow-hidden flex flex-col bg-[radial-gradient(ellipse_at_top_left,_#eef2ff,_transparent_50%),radial-gradient(ellipse_at_bottom_right,_#f5f3ff,_transparent_50%)] bg-slate-50">
+    <div className="min-h-screen lg:h-[100dvh] lg:overflow-hidden flex flex-col bg-[radial-gradient(ellipse_at_top_left,_#e6f7fe,_transparent_50%),radial-gradient(ellipse_at_bottom_right,_#e0f2fe,_transparent_50%)] bg-slate-50">
       {/* header */}
       <header className="shrink-0 border-b border-white/60 bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
-              <ShapeGlyph shape="smooth" className="w-6 h-6" />
-            </span>
-            <span className="font-semibold text-slate-800 group-hover:text-indigo-600 transition">Smooth QR Code Generator</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/we-connect-logo.svg" alt="We Connect Innovative Solutions" className="h-10 w-auto" />
+            <span className="font-semibold text-slate-800 group-hover:text-brand-600 transition">Smooth QR Code Generator</span>
           </Link>
           <div className="flex items-center gap-3 sm:gap-4">
             {session?.user && (
-              <Link href="/my-codes" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+              <Link href="/my-codes" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-600 transition">
                 <Icon name="bookmark" /> My QR Codes
               </Link>
             )}
-            <Link href="/" className="hidden md:flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-600 transition">
+            <Link href="/" className="hidden md:flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600 transition">
               <Icon name="back" /> Home
             </Link>
             <AccountButton onBeforeSignIn={() => sessionStorage.setItem('qr-pending', JSON.stringify({ content, design, savedId, name: saveName }))} />
@@ -727,10 +726,10 @@ export default function GeneratePage() {
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`flex flex-1 min-w-[88px] items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  tab === t.id ? 'bg-white text-indigo-600 shadow-md shadow-slate-200/80 ring-1 ring-indigo-100' : 'text-slate-500 hover:bg-white/70 hover:text-slate-700'
+                  tab === t.id ? 'bg-white text-brand-600 shadow-md shadow-slate-200/80 ring-1 ring-brand-100' : 'text-slate-500 hover:bg-white/70 hover:text-slate-700'
                 }`}
               >
-                <span className={`grid h-5 w-5 place-items-center rounded-md text-[11px] font-bold ${tab === t.id ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500'}`}>{i + 1}</span>
+                <span className={`grid h-5 w-5 place-items-center rounded-md text-[11px] font-bold ${tab === t.id ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-500'}`}>{i + 1}</span>
                 {t.label}
               </button>
             ))}
@@ -745,8 +744,8 @@ export default function GeneratePage() {
                   onClick={() => chooseType(c.id)}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-sm font-medium transition ${
                     type === c.id
-                      ? 'border-transparent bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                      ? 'border-transparent bg-gradient-to-br from-brand-500 to-cyan-600 text-white shadow-lg shadow-brand-500/30'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:text-brand-600'
                   }`}
                 >
                   <Icon name={c.icon} />
@@ -827,7 +826,7 @@ export default function GeneratePage() {
             n={2}
             title="QR Code Shape"
             right={
-              <button onClick={surprise} className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50 transition">
+              <button onClick={surprise} className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-brand-600 hover:bg-brand-50 transition">
                 <Icon name="sparkle" className="w-3.5 h-3.5" /> Surprise me
               </button>
             }
@@ -839,7 +838,7 @@ export default function GeneratePage() {
                   key={v.id}
                   onClick={() => switchView(v.id)}
                   className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-sm font-medium transition ${
-                    shapeView === v.id ? 'bg-white text-indigo-600 shadow' : 'text-slate-500 hover:text-slate-700'
+                    shapeView === v.id ? 'bg-white text-brand-600 shadow' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
                   {v.id === 'dots' ? (
@@ -848,7 +847,7 @@ export default function GeneratePage() {
                     <EyeGlyph frame={v.id === 'frames' ? eyeFrame : 'square'} ball={v.id === 'balls' ? eyeBall : 'square'} className="w-5 h-5" />
                   )}
                   <span className="truncate">{v.label}</span>
-                  <span className={`hidden sm:inline rounded-full px-1.5 text-[10px] font-semibold ${shapeView === v.id ? 'bg-indigo-100' : 'bg-slate-200'}`}>{v.items.length}</span>
+                  <span className={`hidden sm:inline rounded-full px-1.5 text-[10px] font-semibold ${shapeView === v.id ? 'bg-brand-100' : 'bg-slate-200'}`}>{v.items.length}</span>
                 </button>
               ))}
             </div>
@@ -864,7 +863,7 @@ export default function GeneratePage() {
                   value={shapeQuery}
                   onChange={(e) => setShapeQuery(e.target.value)}
                   placeholder="Search shapes… (heart, star)"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-8 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-8 text-sm text-slate-700 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
                 />
                 {shapeQuery && (
                   <button onClick={() => setShapeQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Clear search">
@@ -882,8 +881,8 @@ export default function GeneratePage() {
                       onClick={() => setShapeCat(cat)}
                       className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                         shapeCat === cat
-                          ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                          ? 'border-brand-500 bg-brand-600 text-white shadow-sm shadow-brand-500/30'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:text-brand-600'
                       }`}
                     >
                       {cat === 'New' ? '✨ New' : cat} <span className="opacity-60">{count}</span>
@@ -907,10 +906,10 @@ export default function GeneratePage() {
                       onClick={() => view.select(it.id)}
                       title={it.label}
                       className={`relative flex flex-col items-center gap-1.5 rounded-xl border px-1 py-3 text-[11px] font-medium transition ${
-                        active ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                        active ? 'border-brand-400 bg-brand-50 text-brand-600 ring-4 ring-brand-100' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:text-brand-600'
                       }`}
                     >
-                      {it.isNew && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-violet-500" title="New" />}
+                      {it.isNew && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-cyan-500" title="New" />}
                       {shapeView === 'dots' ? (
                         <ShapeGlyph shape={it.id} k={roundness / 100} />
                       ) : shapeView === 'frames' ? (
@@ -931,7 +930,7 @@ export default function GeneratePage() {
                     setShapeQuery('')
                     setShapeCat('All')
                   }}
-                  className="text-indigo-600 hover:underline"
+                  className="text-brand-600 hover:underline"
                 >
                   Clear filters
                 </button>
@@ -956,8 +955,8 @@ export default function GeneratePage() {
                 onClick={() => logoInput.current?.click()}
                 className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
                   centerMode === 'upload' && logoUrl
-                    ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100'
-                    : 'border-indigo-100 bg-indigo-50/60 text-indigo-600 hover:bg-indigo-100'
+                    ? 'border-brand-400 bg-brand-50 text-brand-600 ring-4 ring-brand-100'
+                    : 'border-brand-100 bg-brand-50/60 text-brand-600 hover:bg-brand-100'
                 }`}
               >
                 {centerMode === 'upload' && logoUrl ? (
@@ -974,7 +973,7 @@ export default function GeneratePage() {
                 onClick={() => setCenterMode('none')}
                 title="No logo"
                 className={`grid h-11 w-11 place-items-center rounded-xl border transition ${
-                  centerMode === 'none' ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100' : 'border-slate-200 text-slate-400 hover:border-indigo-200'
+                  centerMode === 'none' ? 'border-brand-400 bg-brand-50 text-brand-600 ring-4 ring-brand-100' : 'border-slate-200 text-slate-400 hover:border-brand-200'
                 }`}
               >
                 <Icon name="ban" />
@@ -983,7 +982,7 @@ export default function GeneratePage() {
                 onClick={() => setCenterMode('text')}
                 title="Text in center"
                 className={`grid h-11 w-11 place-items-center rounded-xl border transition ${
-                  centerMode === 'text' ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100' : 'border-slate-200 text-slate-500 hover:border-indigo-200'
+                  centerMode === 'text' ? 'border-brand-400 bg-brand-50 text-brand-600 ring-4 ring-brand-100' : 'border-slate-200 text-slate-500 hover:border-brand-200'
                 }`}
               >
                 <Icon name="type" />
@@ -999,8 +998,8 @@ export default function GeneratePage() {
                   title={ic}
                   className={`grid h-11 w-11 place-items-center rounded-xl border transition ${
                     centerMode === 'icon' && icon === ic
-                      ? 'border-indigo-400 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100'
-                      : 'border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-600'
+                      ? 'border-brand-400 bg-brand-50 text-brand-600 ring-4 ring-brand-100'
+                      : 'border-slate-200 text-slate-500 hover:border-brand-200 hover:text-brand-600'
                   }`}
                 >
                   <Icon name={ic} className="w-5 h-5" />
@@ -1057,7 +1056,7 @@ export default function GeneratePage() {
                       <button
                         key={g}
                         onClick={() => setGradType(g)}
-                        className={`rounded-md px-3 py-1 text-xs font-medium capitalize transition ${gradType === g ? 'bg-indigo-600 text-white' : 'text-slate-500'}`}
+                        className={`rounded-md px-3 py-1 text-xs font-medium capitalize transition ${gradType === g ? 'bg-brand-600 text-white' : 'text-slate-500'}`}
                       >
                         {g}
                       </button>
@@ -1091,7 +1090,7 @@ export default function GeneratePage() {
                       </button>
                     </>
                   ) : (
-                    <button onClick={() => bgInput.current?.click()} className="flex items-center gap-1.5 text-sm text-indigo-600 hover:underline">
+                    <button onClick={() => bgInput.current?.click()} className="flex items-center gap-1.5 text-sm text-brand-600 hover:underline">
                       <Icon name="image" /> Background image
                     </button>
                   )}
@@ -1115,7 +1114,7 @@ export default function GeneratePage() {
                       setColor2(p.c2)
                       setTransparentBg(false)
                     }}
-                    className={`h-8 w-8 rounded-full transition hover:scale-110 ${active ? 'ring-2 ring-offset-2 ring-indigo-500' : 'ring-1 ring-slate-200'}`}
+                    className={`h-8 w-8 rounded-full transition hover:scale-110 ${active ? 'ring-2 ring-offset-2 ring-brand-500' : 'ring-1 ring-slate-200'}`}
                     style={{ background: `linear-gradient(135deg, ${p.fg} 50%, ${p.c2} 50%)`, boxShadow: p.bg !== '#FFFFFF' ? `inset 0 0 0 3px ${p.bg}` : undefined }}
                   />
                 )
@@ -1129,7 +1128,7 @@ export default function GeneratePage() {
             n={5}
             title="Advanced"
             right={
-              <button onClick={resetDesign} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-600 transition">
+              <button onClick={resetDesign} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-brand-600 transition">
                 <Icon name="reset" className="w-3.5 h-3.5" /> Reset design
               </button>
             }
@@ -1144,7 +1143,7 @@ export default function GeneratePage() {
                       onClick={() => setEcl(l)}
                       disabled={centerMode !== 'none'}
                       className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed ${
-                        level === l ? 'bg-white text-indigo-600 shadow' : 'text-slate-500'
+                        level === l ? 'bg-white text-brand-600 shadow' : 'text-slate-500'
                       }`}
                     >
                       {l}
@@ -1160,7 +1159,7 @@ export default function GeneratePage() {
                     <button
                       key={s}
                       onClick={() => setExportSize(s)}
-                      className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${exportSize === s ? 'bg-white text-indigo-600 shadow' : 'text-slate-500'}`}
+                      className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${exportSize === s ? 'bg-white text-brand-600 shadow' : 'text-slate-500'}`}
                     >
                       {s}px
                     </button>
@@ -1186,13 +1185,13 @@ export default function GeneratePage() {
             </button>
             <div className="flex gap-1.5">
               {TABS.map((t) => (
-                <span key={t.id} className={`h-1.5 rounded-full transition-all ${tab === t.id ? 'w-6 bg-indigo-600' : 'w-1.5 bg-slate-300'}`} />
+                <span key={t.id} className={`h-1.5 rounded-full transition-all ${tab === t.id ? 'w-6 bg-brand-600' : 'w-1.5 bg-slate-300'}`} />
               ))}
             </div>
             <button
               onClick={() => setTab(TABS[Math.min(TABS.length - 1, TABS.findIndex((t) => t.id === tab) + 1)].id)}
               disabled={tab === TABS[TABS.length - 1].id}
-              className="flex items-center gap-1 rounded-xl bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-100 disabled:opacity-0"
+              className="flex items-center gap-1 rounded-xl bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-600 transition hover:bg-brand-100 disabled:opacity-0"
             >
               Next <Icon name="next" />
             </button>
@@ -1241,7 +1240,7 @@ export default function GeneratePage() {
               <button
                 onClick={downloadPng}
                 disabled={!svg || busy}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-500/40 disabled:opacity-50 disabled:hover:translate-y-0"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 to-cyan-600 py-3.5 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-500/40 disabled:opacity-50 disabled:hover:translate-y-0"
               >
                 <Icon name="download" /> {busy ? 'Preparing…' : 'Download PNG (HD)'}
               </button>
@@ -1249,7 +1248,7 @@ export default function GeneratePage() {
                 <button
                   onClick={downloadSvg}
                   disabled={!svg}
-                  className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-3 font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-3 font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-50"
                 >
                   <Icon name="file" /> Download SVG (Vector)
                 </button>
@@ -1257,7 +1256,7 @@ export default function GeneratePage() {
                   onClick={copyPng}
                   disabled={!svg}
                   title="Copy image"
-                  className="grid w-12 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
+                  className="grid w-12 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-600 transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-50"
                 >
                   <Icon name="copy" />
                 </button>
@@ -1265,7 +1264,7 @@ export default function GeneratePage() {
               <button
                 onClick={openSave}
                 disabled={!svg || loadingSaved}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand-100 bg-brand-50 py-3 font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
               >
                 <Icon name="bookmark" />
                 {loadingSaved ? 'Opening saved code…' : savedId ? 'Save changes' : session?.user ? 'Save to My QR Codes' : 'Sign in to save'}
@@ -1306,11 +1305,11 @@ export default function GeneratePage() {
                 Cancel
               </button>
               {savedId && (
-                <button type="button" onClick={() => doSave(true)} disabled={saving} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-indigo-300">
+                <button type="button" onClick={() => doSave(true)} disabled={saving} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand-300">
                   Save as copy
                 </button>
               )}
-              <button type="submit" disabled={saving} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 disabled:opacity-60">
+              <button type="submit" disabled={saving} className="rounded-xl bg-gradient-to-r from-brand-600 to-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/30 disabled:opacity-60">
                 {saving ? 'Saving…' : savedId ? 'Save changes' : 'Save'}
               </button>
             </div>

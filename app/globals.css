@@ -22,9 +22,9 @@ html {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #4f46e5;
+  background: #0050d0;
   border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 80, 208, 0.45);
   transition: transform 0.15s;
 }
 .qr-range::-webkit-slider-thumb:hover {
@@ -34,9 +34,9 @@ html {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #4f46e5;
+  background: #0050d0;
   border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 80, 208, 0.45);
 }
 
 @keyframes qr-pop {
@@ -115,7 +115,7 @@ html {
 
 @keyframes shimmer { to { background-position: 200% center; } }
 .shimmer-text {
-  background: linear-gradient(90deg, #4f46e5, #9333ea, #db2777, #4f46e5);
+  background: linear-gradient(90deg, #0050d0, #00bcf0, #0070f0, #0050d0);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
