@@ -10,6 +10,7 @@ export default function AccountButton({ next, onBeforeSignIn }: { next?: string;
   const { data: session, isPending } = authClient.useSession()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -26,20 +27,37 @@ export default function AccountButton({ next, onBeforeSignIn }: { next?: string;
   const user = session?.user
   if (!user) {
     return (
-      <button
-        onClick={async () => {
-          setBusy(true)
-          onBeforeSignIn?.()
-          await signInWithGoogle(next ?? window.location.pathname + window.location.search)
-          setBusy(false)
-        }}
-        disabled={busy}
-        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-60"
-      >
-        <GoogleIcon className="w-4 h-4" />
-        <span className="hidden sm:inline">{busy ? 'Opening Google…' : 'Sign in with Google'}</span>
-        <span className="sm:hidden">Sign in</span>
-      </button>
+      <div className="flex flex-col items-end gap-1">
+        <button
+          onClick={async () => {
+            setBusy(true)
+            setError(null)
+            onBeforeSignIn?.()
+            try {
+              const res = await Promise.race([
+                signInWithGoogle(next ?? window.location.pathname + window.location.search),
+                new Promise<never>((_, reject) =>
+                  setTimeout(() => reject(new Error('timeout')), 15000),
+                ),
+              ])
+              if (res && 'error' in res && res.error) {
+                setError('Google sign-in could not start. Please try again.')
+              }
+            } catch {
+              setError('Google sign-in could not start. Please try again.')
+            } finally {
+              setBusy(false)
+            }
+          }}
+          disabled={busy}
+          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-60"
+        >
+          <GoogleIcon className="w-4 h-4" />
+          <span className="hidden sm:inline">{busy ? 'Opening Google…' : 'Sign in with Google'}</span>
+          <span className="sm:hidden">Sign in</span>
+        </button>
+        {error && <p className="text-xs text-rose-600">{error}</p>}
+      </div>
     )
   }
 
